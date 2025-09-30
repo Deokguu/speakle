@@ -49,6 +49,9 @@ public class RecommendService {
     private final CustomPlaylistTrackRepository customPlaylistTrackRepository;
     private final WeatherClient weatherClient;
 
+    @org.springframework.beans.factory.annotation.Value("${app.presentation.mode:false}")
+    private boolean isPresentationMode;
+
     /* 향상된 상황 + 장소 기반 추천 with 메타데이터 */
     public EnhancedRecommendResponse recommendHybridEnhanced(Long userId, HybridRecommendRequest request, FilterRequest filter) {
         // 기본값 설정
@@ -85,8 +88,8 @@ public class RecommendService {
         // 5. 학습 조회수 조회 (그룹화하여 count)
         Map<String, Integer> learnCounts = getLearnCountsForSongs(songIds);
 
-        // 6. 시연용: "위로" 상황이면 Fix You를 첫 번째로 추가
-        if (request.getSituation() != null && request.getSituation().contains("위로")) {
+        // 6. 시연용: 시연 모드이고 "위로" 상황이면 Fix You를 첫 번째로 추가
+        if (isPresentationMode && request.getSituation() != null && request.getSituation().contains("위로")) {
             final String FIX_YOU_ID = "7LVHVU3tWfcxj5aiPFEW4Q";
             log.info("=== 시연용: 위로 상황 감지, Fix You 추가 ===");
 
@@ -171,13 +174,13 @@ public class RecommendService {
 
         QueryResponse queryResponse = fastApiClient.getRecommendations(queryRequest);
 
-        // 3. 시연용: "위로" 상황이면 Fix You를 첫 번째로 추가
+        // 3. 시연용: 시연 모드이고 "위로" 상황이면 Fix You를 첫 번째로 추가
         List<String> songIds = queryResponse.getResults()
                 .stream()
                 .map(Recommendation::getSongId)
                 .collect(Collectors.toList());
 
-        if (request.getSituation() != null && request.getSituation().contains("위로")) {
+        if (isPresentationMode && request.getSituation() != null && request.getSituation().contains("위로")) {
             final String FIX_YOU_ID = "7LVHVU3tWfcxj5aiPFEW4Q";
             log.info("=== 시연용: 위로 상황 감지, Fix You 추가 ===");
 

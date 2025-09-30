@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useSpotifyPlayer } from '@/contexts/SpotifyPlayerContext'
 import { Button } from '@/components/ui/button'
 import { ElasticSlider } from '@/components/ui/elastic-slider'
@@ -97,6 +97,30 @@ export default function SpotifyWebPlayer({ trackId, trackName, artistName, onTim
   const [duration, setDuration] = useState(0)
   const [isSDKReady, setIsSDKReady] = useState(false)
 
+  // 시연 모드 확인 (환경 변수가 'true'일 때만 시연 모드)
+  const isPresentationMode = import.meta.env.VITE_PRESENTATION_MODE === 'true'
+  const lastAlertTimeRef = useRef<number>(0)
+
+  // 시연 모드 Alert 표시 함수 (3초에 한 번만)
+  const showPresentationAlert = useCallback(() => {
+    const now = Date.now()
+    if (now - lastAlertTimeRef.current < 3000) return
+
+    lastAlertTimeRef.current = now
+    alert('유튜브 라이브 저작권 문제로 시연용 음향 모드입니다')
+  }, [])
+
+  // 시연 모드일 때 volume과 isMuted를 0과 true로 설정
+  useEffect(() => {
+    if (isPresentationMode) {
+      setVolume(0)
+      setIsMuted(true)
+      if (player) {
+        player.setVolume(0).catch(err => console.error('음소거 실패:', err))
+      }
+    }
+  }, [isPresentationMode, player])
+
   // startTime과 endTime 입력 검증
   const validateTimeValues = useCallback(() => {
     const errors: string[] = []
@@ -194,7 +218,7 @@ export default function SpotifyWebPlayer({ trackId, trackName, artistName, onTim
             toast.error('Spotify 토큰을 가져올 수 없습니다')
           }
         },
-        volume: volume / 100
+        volume: isPresentationMode ? 0 : volume / 100 // 시연 모드일 때 음소거
       })
 
       // 플레이어 이벤트 리스너
@@ -471,6 +495,17 @@ export default function SpotifyWebPlayer({ trackId, trackName, artistName, onTim
 
   // 볼륨 변경 (SDK API 사용)
   const handleVolumeChange = async (volumeValue: number) => {
+    // 시연 모드일 때는 볼륨 조절 차단 (값 변경 막고 alert만 표시)
+    if (isPresentationMode && volumeValue > 0) {
+      // volume 상태를 강제로 0으로 유지 (슬라이더가 움직이지 않도록)
+      setVolume(0)
+      if (player) {
+        player.setVolume(0).catch(() => {})
+      }
+      showPresentationAlert()
+      return
+    }
+
     setVolume(volumeValue)
 
     if (!player) return
@@ -486,6 +521,16 @@ export default function SpotifyWebPlayer({ trackId, trackName, artistName, onTim
 
   // 음소거 토글 (SDK API 사용)
   const toggleMute = async () => {
+    // 시연 모드일 때는 음소거 해제 차단
+    if (isPresentationMode && isMuted) {
+      // 음소거 상태 유지
+      if (player) {
+        await player.setVolume(0).catch(() => {})
+      }
+      showPresentationAlert()
+      return
+    }
+
     if (!player) return
 
     try {
@@ -577,17 +622,27 @@ export default function SpotifyWebPlayer({ trackId, trackName, artistName, onTim
             <Volume2 className="w-4 h-4" />
           )}
         </Button>
-        <ElasticSlider
-          value={volume}
-          onChange={handleVolumeChange}
-          min={0}
-          max={100}
-          step={1}
-          width={80}
-          height={6}
-          elasticity={0.4}
-          damping={0.8}
-        />
+        <div className="relative">
+          <ElasticSlider
+            value={volume}
+            onChange={handleVolumeChange}
+            min={0}
+            max={100}
+            step={1}
+            width={80}
+            height={6}
+            elasticity={0.4}
+            damping={0.8}
+          />
+          {/* 시연 모드일 때 슬라이더 위에 투명한 오버레이 */}
+          {isPresentationMode && (
+            <div
+              className="absolute inset-0 cursor-pointer"
+              onClick={showPresentationAlert}
+              onMouseDown={(e) => e.preventDefault()}
+            />
+          )}
+        </div>
         <span className="text-xs text-muted-foreground w-8">
           {Math.round(volume)}%
         </span>

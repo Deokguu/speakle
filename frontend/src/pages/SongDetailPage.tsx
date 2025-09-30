@@ -413,11 +413,14 @@ export default function SongDetailPage() {
                   </div>
                 </CardHeader>
                 <CardContent className="p-0 mt-2 space-y-3">
-                  <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                    <span className="inline-flex items-center gap-1"><Clock className="h-4 w-4" />{msToMinSec(data.durationMs)}</span>
-                    <span className="inline-flex items-center gap-1"><Flame className="h-4 w-4" />{data.popularity}</span>
-                    {situation && <Badge variant="outline">{situation}</Badge>}
-                    {location && <Badge variant="outline">{location}</Badge>}
+                  <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-3">
+                      <span className="inline-flex items-center gap-1"><Clock className="h-4 w-4" />{msToMinSec(data.durationMs)}</span>
+                      <span className="inline-flex items-center gap-1"><Flame className="h-4 w-4" />{data.popularity}</span>
+                      {situation && <Badge variant="outline">{situation}</Badge>}
+                      {location && <Badge variant="outline">{location}</Badge>}
+                    </div>
+                    <span className="text-xs text-muted-foreground/60">다른 기기에서 Spotify 음악 재생 시 OFF</span>
                   </div>
 
                   {/* 스포티파이 플레이어 */}

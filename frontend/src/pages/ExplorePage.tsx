@@ -31,13 +31,22 @@ import {
   Frown,
   Sun,
   Edit3,
+  Utensils,
+  Sunrise,
+  CloudDrizzle,
+  Wind,
+  Sparkles,
+  Trees,
+  Waves,
+  UtensilsCrossed,
+  Bed,
 } from "lucide-react";
 
 type Option = { value: string; label: string; icon?: React.ComponentType<any> };
 
 const SITUATIONS: Option[] = [
   { value: "workout", label: "운동할 때", icon: Dumbbell },
-  { value: "meal", label: "음식/식사", icon: Music2 },
+  { value: "meal", label: "음식/식사", icon: Utensils },
   { value: "party", label: "파티/모임", icon: PartyPopper },
   { value: "travel", label: "여행 중", icon: Plane },
   { value: "night", label: "밤/힐링", icon: Moon },
@@ -46,17 +55,17 @@ const SITUATIONS: Option[] = [
 ];
 
 const MORE_SITUATIONS: Option[] = [
-  { value: "morning_routine", label: "아침 루틴", icon: Coffee },
+  { value: "morning_routine", label: "아침 루틴", icon: Sunrise },
   { value: "commute", label: "출퇴근 때", icon: Car },
   { value: "rainy", label: "비 오는 날", icon: CloudRain },
   { value: "happy", label: "기분 좋을 때", icon: Smile },
   { value: "sad", label: "우울할 때", icon: Frown },
-  { value: "relaxing", label: "휴식/쉬는 시간", icon: Coffee },
+  { value: "relaxing", label: "휴식/쉬는 시간", icon: Bed },
   { value: "study", label: "공부할 때", icon: GraduationCap },
-  { value: "cleaning", label: "청소/집안일", icon: Home },
+  { value: "cleaning", label: "청소/집안일", icon: Sparkles },
   { value: "driving", label: "운전 중", icon: Car },
   { value: "sunny", label: "화창한 날", icon: Sun },
-  { value: "icebreaking", label: "아이스브레이킹", icon: Smile },
+  { value: "icebreaking", label: "아이스브레이킹", icon: Sparkles },
   { value: "christmas", label: "크리스마스", icon: PartyPopper },
 
 ];
@@ -64,7 +73,7 @@ const MORE_SITUATIONS: Option[] = [
 const LOCATIONS: Option[] = [
   { value: "home", label: "집", icon: Home },
   { value: "car", label: "차 안", icon: Car },
-  { value: "restaurant", label: "식당", icon: Music2 },
+  { value: "restaurant", label: "식당", icon: UtensilsCrossed },
   { value: "gym", label: "헬스장", icon: Dumbbell },
   { value: "office", label: "사무실", icon: Building2 },
   { value: "school", label: "학교", icon: GraduationCap },
@@ -72,11 +81,11 @@ const LOCATIONS: Option[] = [
 ];
 
 const MORE_LOCATIONS: Option[] = [
-  { value: "outdoor", label: "야외/산책", icon: Mountain },
-  { value: "park", label: "공원", icon: Mountain },
-  { value: "beach", label: "해변", icon: Plane },
+  { value: "outdoor", label: "야외/산책", icon: Trees },
+  { value: "park", label: "공원", icon: Trees },
+  { value: "beach", label: "해변", icon: Waves },
   { value: "cafe", label: "카페", icon: Coffee },
-  { value: "subway", label: "지하철", icon: Car },
+  { value: "subway", label: "지하철", icon: Wind },
   { value: "bus", label: "버스", icon: Car },
   { value: "airport", label: "공항", icon: Plane },
   { value: "hotel", label: "호텔", icon: Building2 },
